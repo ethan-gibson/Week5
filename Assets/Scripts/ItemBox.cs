@@ -4,23 +4,18 @@ namespace DefaultNamespace
 {
 	public class ItemBox : MonoBehaviour
 	{
-		[SerializeField] private float moveSpeed;
-		private void FixedUpdate()
-		{
-			transform.Translate(Vector3.back * (moveSpeed * Time.fixedDeltaTime));
-		}
-
 		private void OnTriggerEnter(Collider _other)
 		{
-			if (_other.gameObject.CompareTag("Player"))
+			if (!_other.gameObject.CompareTag("Player")) { return; }
+			_other.TryGetComponent<ArduinoPlayerControls>(out var _playerControls);
+			if (_playerControls)
 			{
-				_other.gameObject.GetComponent<PlayerShoot>().AddAmmo();
+				_other.GetComponent<ArduinoPlayerControls>().AddBoost();
 				Destroy(gameObject);
+				return;
 			}
-			if (_other.gameObject.CompareTag("Wall"))
-			{
-				Destroy(gameObject);
-			}
+			_other.GetComponent<PlayerBoost>().AddBoost();
+			Destroy(gameObject);
 		}
 	}
 }

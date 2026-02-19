@@ -1,21 +1,16 @@
-using System;
 using System.Collections;
 using UnityEngine;
-using UnityEngine.InputSystem;
 
 public class PlayerControls : MonoBehaviour
 {
     [SerializeField] private float moveSpeed;
-    [SerializeField] private float slowSpeed;
-    [SerializeField] private float timeSlowed;
+    [SerializeField] private float rotateSpeed;
     private CharacterController  characterController;
 
     private const float gravity = 9.81f;
     private Vector3 velocity;
     private bool isGrounded;
     private float currentSpeed;
-    
-    public float CurrentSpeed => currentSpeed;
 
     private void Start()
     {
@@ -31,29 +26,29 @@ public class PlayerControls : MonoBehaviour
         {
             velocity.y = -2;
         }
-        
+
         float _horizontal = Input.GetAxis("Horizontal");
         float _vertical = Input.GetAxis("Vertical");
-        
-        Vector3 _move = new Vector3(_horizontal, 0, _vertical);
-        characterController.Move(_move * (currentSpeed * Time.deltaTime));
+
+        transform.Rotate(0, _horizontal * rotateSpeed * Time.deltaTime, 0);
+
+        Vector3 _move = transform.forward * (_vertical * currentSpeed * Time.deltaTime);
+        characterController.Move(_move);
+
         velocity.y += gravity * Time.deltaTime;
         characterController.Move(velocity * Time.deltaTime);
     }
 
-    public void SlowDown()
+    public void Boost()
     {
-        currentSpeed = moveSpeed;
         StopAllCoroutines();
-        StartCoroutine(slowDownTemp());
+        StartCoroutine(boost());
     }
-    
-    private IEnumerator slowDownTemp()
+
+    private IEnumerator boost()
     {
-        currentSpeed = slowSpeed;
-        Debug.Log(currentSpeed);
-        yield return new WaitForSeconds(timeSlowed);
-        currentSpeed = moveSpeed;
-        Debug.Log(currentSpeed);
+        currentSpeed+=10;
+        yield return new WaitForSeconds(5);
+        currentSpeed-=10;
     }
 }
